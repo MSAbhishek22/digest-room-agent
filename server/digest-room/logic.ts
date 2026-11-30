@@ -221,38 +221,44 @@ export function dueWithin48h(cards: TaskCard[], now: Date): TaskCard[] {
 }
 
 /**
- * DEMO seed opportunities. Deadlines are fixed real hackathon deadlines
- * (all labelled DEMO in the UI); the expired one exercises the expired
- * branch. `now` is only used to keep the list stable, never to invent
- * deadlines.
+ * DEMO seed opportunities (all labelled DEMO in the UI). Deadlines are
+ * computed relative to the moment of seeding so the demo always shows the
+ * same shape: three open (+2d, +5d, +9d — the +2d one lands inside the
+ * 48-hour ping window once claimed) and one expired on purpose (−1d),
+ * which exercises the expired branch. Only the deadlines move; the
+ * titles, prizes, and fit notes are the original demo entries.
  */
-export function seedOpportunities(): Opportunity[] {
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function seedOpportunities(now: Date = new Date()): Opportunity[] {
+  const inDays = (days: number): string =>
+    new Date(now.getTime() + days * DAY_MS).toISOString();
   return [
     {
       id: "opp-builder-io",
       title: "Builder.io Agent-Native Hackathon",
-      deadline: "2026-11-10T07:59:00.000Z",
+      deadline: inDays(2),
       prize: "$10,000 cash (Grand $5,000)",
       fitNote: "This entry — the room itself is the demo. Clips recording + form.",
     },
     {
       id: "opp-near",
       title: "NEAR Hackathon 2026 — Guarded Wallet",
-      deadline: "2026-11-14T23:59:00.000Z",
+      deadline: inDays(5),
       prize: "$250,000 in NEAR (Grand $55,000)",
       fitNote: "Guarded wallet built; needs payout address + X post + form.",
     },
     {
       id: "opp-future-health",
       title: "Future Health — Preventive Signal Front Door",
-      deadline: "2026-11-20T18:29:00.000Z",
+      deadline: inDays(9),
       prize: "$105,000 (1st $50,000)",
       fitNote: "Registered, statement #4; prototype sprint 15–19 Nov.",
     },
     {
       id: "opp-flip-switch",
       title: "Flip the Switch — Digest Room (original)",
-      deadline: "2026-11-07T18:29:00.000Z",
+      deadline: inDays(-1),
       prize: "$10,000 pool (Best Business Workflow $2,000)",
       fitNote: "SUBMITTED 5 Nov — expired in this demo on purpose.",
     },

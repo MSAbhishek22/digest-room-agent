@@ -2,7 +2,11 @@ import { createToolkitAuthPlugin } from "@agent-native/toolkit/app/auth/server";
 
 export default createToolkitAuthPlugin({
   workspaceAppPublicPaths: ["/"],
-  rootAuth: true,
+  // `/` is the public front door (app/routes/_index.tsx), so the server must
+  // not serve the sign-in page at the root. Sign-in still lives at /sign-in
+  // and every app route behind it stays gated — rootAuth only controls the
+  // root URL's document, nothing about who may read the room's data.
+  rootAuth: false,
   marketing: {
     appName: "Digest Room Agent",
     tagline: "Your team's whole day, in one morning digest.",

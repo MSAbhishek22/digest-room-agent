@@ -167,7 +167,7 @@ describe("due within 48h", () => {
 
 describe("demo seeds", () => {
   it("ships four DEMO opportunities with valid ISO deadlines, one expired", () => {
-    const seeds = seedOpportunities();
+    const seeds = seedOpportunities(NOW);
     expect(seeds).toHaveLength(4);
     for (const s of seeds) {
       expect(Number.isNaN(new Date(s.deadline).getTime())).toBe(false);
@@ -180,5 +180,14 @@ describe("demo seeds", () => {
     const open = openOpportunities(seeds, NOW);
     expect(open).toHaveLength(3);
     expect(open[0]?.id).toBe("opp-builder-io");
+  });
+
+  it("computes deadlines relative to seeding time: +2d, +5d, +9d, −1d", () => {
+    const DAY = 24 * 60 * 60 * 1000;
+    const byId = new Map(seedOpportunities(NOW).map((s) => [s.id, s.deadline]));
+    expect(byId.get("opp-builder-io")).toBe(new Date(NOW.getTime() + 2 * DAY).toISOString());
+    expect(byId.get("opp-near")).toBe(new Date(NOW.getTime() + 5 * DAY).toISOString());
+    expect(byId.get("opp-future-health")).toBe(new Date(NOW.getTime() + 9 * DAY).toISOString());
+    expect(byId.get("opp-flip-switch")).toBe(new Date(NOW.getTime() - 1 * DAY).toISOString());
   });
 });

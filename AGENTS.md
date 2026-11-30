@@ -30,7 +30,7 @@ stamps. Full design constitution: `../design/DESIGN_CONSTITUTION.md`.
 | `list-room` | — (GET) | Whole room: opportunities + claim state, cards, messages, counts, due-soon list, EOD preview. |
 | `post-eod-summary` | — | Post the EOD summary + 48h ping message. |
 
-Pure rules live in `server/digest-room/logic.ts` (tested: 16 tests).
+Pure rules live in `server/digest-room/logic.ts` (tested: 17 tests).
 SQL schema in `server/db/schema.ts`; migrations in `server/plugins/db.ts`
 (v1 `digest-room-v1`). Store helpers in `server/digest-room/store.ts`
 (claim runs in one transaction with a parent-row lock; the UNIQUE
@@ -38,6 +38,7 @@ SQL schema in `server/db/schema.ts`; migrations in `server/plugins/db.ts`
 
 ### Routes and state
 
+- `/` — the public front door (`app/routes/_index.tsx` + `landing.css`): product story, the built-in demo data, the solo judge path, counted facts, and honest limits. Rendered via `AppProviders isPublicPath` in `app/root.tsx` — no session gate, no app shell. CTAs go to `/sign-in?return=%2Froom`. The room's data stays behind auth; there is no guest/public demo.
 - `/room` — the room UI (`app/routes/room.tsx` + `room.css`). Uses
   `useActionQuery("list-room")` and `useActionMutation` for the five
   actions; no custom REST endpoints.
@@ -65,7 +66,7 @@ For custom branding, keep `server/plugins/agent-native-email-branding.ts` aligne
 
 ## Application state
 
-- `navigation` describes the view and selected ids. Chat is `chat` at `/chat` and `/chat/<threadId>`; the Get started page is `home` at `/home`; `/` opens shared sign-in/signup.
+- `navigation` describes the view and selected ids. Chat is `chat` at `/chat` and `/chat/<threadId>`; the Get started page is `home` at `/home`; `/` is the public landing page; sign-in/signup live at `/sign-in`.
 - Use `navigate` when supported and `view-screen` for a fresh read of visible details; basic navigation is already in `<current-screen>`.
 
 ## Building a domain app
